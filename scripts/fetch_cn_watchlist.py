@@ -90,6 +90,61 @@ def fetch_benchmark_history(benchmark_key: str, period_days: int = 150) -> pd.Se
 
 # ─── ETF 实时行情 ─────────────────────────────────────────────
 
+def fetch_etf_realtime_ths(etf_codes: list) -> dict:
+    """
+    备用源：同花顺 ETF 净值行情（ak.fund_etf_spot_ths）。
+
+    仅在东财 fund_etf_spot_em 多次重试均失败后调用。
+    注意两点差异：
+    1. 列名与东财不同：基金代码 / 基金名称 / 当前-单位净值 / 增长率，
+       不能直接复用东财的列名匹配逻辑。
+    2. 返回的是基金单位净值（NAV），不是场内交易价；change_pct 取
+       同花顺公布的日增长率（%），与东财涨跌幅单位一致。
+       实际可用 52/62 只：8 只 QDII 净值滞后一日（NaN，已跳过），
+       另缺 159346、159927，调用方已容忍缺失。
+    Returns:
+        {code: {"name": str, "price": float, "change_pct": float}}
+    """
+    print("  东财行情失败，改用同花顺备用源...")
+    try:
+        df = ak.fund_etf_spot_ths()
+    except Exception as e:
+        print(f"  ERROR: 同花顺备用源也失败 - {e}")
+        return {}
+
+    if df is None or df.empty:
+        print("  WARNING: 同花顺备用源返回空数据")
+        return {}
+
+    required = ("基金代码", "基金名称", "当前-单位净值", "增长率")
+    if any(c not in df.columns for c in required):
+        print(f"  WARNING: 同花顺列名不匹配 {list(df.columns)}")
+        return {}
+
+    result = {}
+    code_set = set(etf_codes)
+    matched = df[df["基金代码"].astype(str).isin(code_set)]
+    for _, row in matched.iterrows():
+        code = str(row["基金代码"])
+        try:
+            price = float(row["当前-单位净值"])
+            change_pct = round(float(row["增长率"]), 2)
+            # QDII 净值公布滞后时，当日净值/增长率为 NaN，直接跳过
+            # （调用方已容忍个别 ETF 缺失），不能把 NaN 写进 JSON。
+            if pd.isna(price) or pd.isna(change_pct):
+                continue
+            result[code] = {
+                "name": str(row["基金名称"]),
+                "price": price,
+                "change_pct": change_pct,
+            }
+        except (ValueError, TypeError):
+            pass
+
+    print(f"  同花顺备用源: 获取到 {len(result)}/{len(etf_codes)} 只 ETF 行情（净值口径）")
+    return result
+
+
 def fetch_etf_realtime(etf_codes: list) -> dict:
     """
     批量获取 ETF 实时行情。
@@ -164,9 +219,11 @@ def fetch_etf_realtime(etf_codes: list) -> dict:
                 time.sleep(5)
                 continue
             print(f"  ERROR: 获取 ETF 行情失败 - {e}")
-            return {}
+            return fetch_etf_realtime_ths(etf_codes)
 
-    return result
+    if result:
+        return result
+    return fetch_etf_realtime_ths(etf_codes)
 
 
 # ─── 累积日线历史 ─────────────────────────────────────────────
