@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-03",
+  "fetched_at": "2026-12-03T23:06:43.759536",
+  "total": 2,
+  "news": [
+    {
+      "category": "top news",
+      "datetime": 1796254448,
+      "headline": "Cramer gives his take on Berkshire's 5 biggest stocks — and the conglomerate's own shares",
+      "id": 8843136,
+      "image": "https://image.cnbcfm.com/api/v1/image/108215481-17611540922025-10-22t171448z_1301432688_rc23hhat3eu6_rtrmadp_0_usa-stocks.jpeg?v=1761154112&w=1920&h=1080",
+      "related": "",
+      "source": "CNBC",
+      "summary": "The \"Mad Money\" host analyzed Berkshire Hathaway's equity portfolio in the wake of Warren Buffett's death.",
+      "url": "https://www.cnbc.com/2026/12/02/cramer-berkshire-buffett-top-stock-holdings.html"
+    },
+    {
+      "category": "business",
+      "datetime": 1796253196,
+      "headline": "Trump clears Syria to receive US military assistance in latest step towards normalising ties - Reuters",
+      "id": 8841868,
+      "image": "https://static2.finnhub.io/file/finnhub/logo/reuters_logo.jpeg",
+      "related": "",
+      "source": "Reuters",
+      "summary": "Trump clears Syria to receive US military assistance in latest step towards normalising ties  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOenkxb3FYTU9Ddk1lVWdVWjhDVEpIRjhSb2drbmEwZEJOaUVUN2FSN09nbnhhYk13TGRBR0tzNl95bS0yS1JuZzVLYUh0NEFYZEZIUWZnS3JRNm1sN2JRb3BmbHFDSGc5WlFVZzhvSTFoV1dmMXFOR0xWM1A2aVFfZVUyTllqSzFWa01fbzRkeFF2UmxJdnd0VkJGS2hlekFEclNDdk9ucWVDbEcwTjdQbmlXZVFsa2phbXdRVy0tcG0?oc=5"
+    }
+  ]
+}
